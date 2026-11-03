@@ -89,6 +89,17 @@ const statusStyle = {
 const typeStyle = {
   featured: 'text-yellow-400 border-yellow-700/60',
   regular:  'text-sky-400 border-sky-800/60',
+  priority: 'text-purple-400 border-purple-700/60',
+  genius:   'text-yellow-400 border-yellow-700/60',
+  free:     'text-gray-400 border-gray-700/60',
+};
+
+const typeLabel = {
+  featured: '🏆 Featured',
+  regular:  '📰 Regular',
+  priority: '💰 Paid',
+  genius:   '📝 Genius',
+  free:     '🆓 Free',
 };
 
 // ── Main component ─────────────────────────────────────────────────────────────
@@ -280,7 +291,7 @@ const SubmissionsList = () => {
                         {/* Type */}
                         <td className="px-4 py-3">
                           <span className={`text-[9px] font-mono font-bold uppercase px-1.5 py-0.5 border ${typeStyle[s.submission_type] || typeStyle.regular}`}>
-                            {s.submission_type === 'featured' ? '🏆 Featured' : '📰 Regular'}
+                            {typeLabel[s.submission_type] || typeLabel.regular}
                           </span>
                         </td>
 
@@ -354,14 +365,20 @@ const SubmissionsList = () => {
               {/* Status chips */}
               <div className="flex flex-wrap gap-2">
                 <span className={`text-[9px] font-mono font-bold uppercase px-2 py-1 border ${typeStyle[selectedSubmission.submission_type] || typeStyle.regular}`}>
-                  {selectedSubmission.submission_type === 'featured' ? '🏆 Featured' : '📰 Regular'}
+                  {typeLabel[selectedSubmission.submission_type] || typeLabel.regular}
                 </span>
                 <span className={`text-[9px] font-mono font-bold uppercase px-2 py-1 border ${statusStyle[selectedSubmission.submission_status] || 'text-gray-500 border-gray-800'}`}>
                   {selectedSubmission.submission_status}
                 </span>
-                <span className="text-[9px] font-mono font-bold uppercase px-2 py-1 border text-emerald-400 border-emerald-700/60">
-                  {fmtPrice(selectedSubmission.payment_amount)} paid
-                </span>
+                {selectedSubmission.payment_amount > 0 ? (
+                  <span className="text-[9px] font-mono font-bold uppercase px-2 py-1 border text-emerald-400 border-emerald-700/60">
+                    💰 {fmtPrice(selectedSubmission.payment_amount)} Paid
+                  </span>
+                ) : (
+                  <span className="text-[9px] font-mono font-bold uppercase px-2 py-1 border text-gray-400 border-gray-700/60">
+                    🆓 Free
+                  </span>
+                )}
               </div>
 
               {/* Contact */}
@@ -450,10 +467,12 @@ const SubmissionsList = () => {
                 <div className="space-y-2 text-[11px] font-mono">
                   {[
                     ['Amount',  <span className="text-emerald-400 font-bold">{fmtPrice(selectedSubmission.payment_amount)}</span>],
-                    ['ID',      <span className="text-gray-400 break-all">{selectedSubmission.payment_id}</span>],
+                    ['ID',      <span className="text-gray-400 break-all">{selectedSubmission.payment_id || '—'}</span>],
+                    selectedSubmission.stripe_session_id &&
+                      ['Session', <span className="text-gray-400 break-all">{selectedSubmission.stripe_session_id}</span>],
                     ['Status',  <span className="text-emerald-400">{selectedSubmission.payment_status}</span>],
                     ['Date',    <span className="text-gray-400">{fmtFull(selectedSubmission.created_at)}</span>],
-                  ].map(([label, val]) => (
+                  ].filter(Boolean).map(([label, val]) => (
                     <div key={label} className="flex items-start justify-between gap-4">
                       <span className="text-gray-600 flex-shrink-0">{label}</span>
                       {val}

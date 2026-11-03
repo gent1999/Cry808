@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
 import { loadStripe } from "@stripe/stripe-js";
 import { Elements, PaymentElement, useStripe, useElements } from "@stripe/react-stripe-js";
 import Footer from "../components/Footer";
@@ -91,6 +91,7 @@ export default function SubmitMusic() {
   const [isLoading,    setIsLoading]    = useState(false);
   const [errors,       setErrors]       = useState({});
   const [imagePreview, setImagePreview] = useState(null);
+  const [canceled,     setCanceled]     = useState(false);
 
   const [form, setForm] = useState({
     // shared
@@ -108,6 +109,30 @@ export default function SubmitMusic() {
     if (errors[k]) setErrors(p => ({ ...p, [k]: undefined }));
   };
   const handle = (e) => set(e.target.name, e.target.value);
+
+  // ── Returning from Stripe Checkout ───────────────────────────────────────
+  // success_url/cancel_url land back here with a `checkout` query param.
+  // The webhook (not this redirect) is what actually marks payment complete
+  // server-side -- this just drives what the artist sees.
+  useEffect(() => {
+    const params = new URLSearchParams(window.location.search);
+    const checkout = params.get('checkout');
+    if (checkout === 'success') {
+      sessionStorage.removeItem('cry808_pending_submission');
+      setService('priority');
+      setStep(4);
+      window.history.replaceState({}, '', '/submit-music');
+    } else if (checkout === 'canceled') {
+      const saved = sessionStorage.getItem('cry808_pending_submission');
+      if (saved) {
+        try { setForm(p => ({ ...p, ...JSON.parse(saved) })); } catch { /* ignore */ }
+      }
+      setService('priority');
+      setStep(2);
+      setCanceled(true);
+      window.history.replaceState({}, '', '/submit-music');
+    }
+  }, []);
 
   const handleImage = async (e) => {
     const rawFile = e.target.files[0];
@@ -179,11 +204,44 @@ export default function SubmitMusic() {
     setIsLoading(false);
   };
 
-  // ── Paid submit: create intent → step 3 ──────────────────────────────────
+  // ── Paid submit: priority → Stripe Checkout redirect, genius → in-app Elements ──
   const handleProceedToPayment = async () => {
     const valid = service === 'genius' ? validateGenius() : validateArticle();
     if (!valid) return;
     setIsLoading(true);
+
+    if (service === 'priority') {
+      try {
+        const fd = new FormData();
+        fd.append('artist_name',    form.artist_name);
+        fd.append('email',          form.email);
+        fd.append('title',          form.title);
+        fd.append('content',        form.description);
+        fd.append('submission_type', 'priority');
+        if (form.youtube_url)     fd.append('youtube_url',     form.youtube_url);
+        if (form.spotify_url)     fd.append('spotify_url',     form.spotify_url);
+        if (form.soundcloud_url)  fd.append('soundcloud_url',  form.soundcloud_url);
+        if (form.apple_music_url) fd.append('apple_music_url', form.apple_music_url);
+        if (form.instagram_url)   fd.append('instagram_url',   form.instagram_url);
+        if (form.genre)           fd.append('genre',           form.genre);
+        if (form.image)           fd.append('image',           form.image);
+
+        const r = await fetch(`${API_URL}/api/submissions/create-checkout-session`, { method: 'POST', body: fd });
+        const d = await r.json();
+        if (r.ok && d.url) {
+          // Form data is already safely saved server-side as a pending
+          // submission; this is just so a canceled checkout doesn't also
+          // make the artist re-type everything.
+          sessionStorage.setItem('cry808_pending_submission', JSON.stringify({ ...form, image: null }));
+          window.location.href = d.url;
+          return;
+        }
+        alert(d.message || 'Failed to start checkout. Please try again.');
+      } catch { alert('Network error. Please try again.'); }
+      setIsLoading(false);
+      return;
+    }
+
     try {
       const r = await fetch(`${API_URL}/api/submissions/create-payment-intent`, {
         method: 'POST',
@@ -305,7 +363,7 @@ export default function SubmitMusic() {
                   </button>
                 </div>
 
-                {/* ── Skip the Line (temporarily disabled) ──
+                {/* ── Skip the Line ── */}
                 <div className="border-2 border-purple-500/60 bg-gradient-to-b from-purple-950/40 to-black p-7 relative hover:border-purple-400 transition-all flex flex-col">
                   <div className="absolute -top-3.5 left-1/2 -translate-x-1/2 bg-gradient-to-r from-purple-600 to-pink-600 text-white px-4 py-1 text-[10px] font-bold uppercase tracking-wide whitespace-nowrap">
                     ⭐ Popular
@@ -331,7 +389,6 @@ export default function SubmitMusic() {
                     Skip the Line — $5 →
                   </button>
                 </div>
-                */}
 
                 {/* ── Genius Lyrics (temporarily disabled) ──
                 <div className="border border-yellow-500/30 bg-gradient-to-b from-yellow-950/15 to-black p-7 hover:border-yellow-400/50 transition-all flex flex-col">
@@ -374,6 +431,13 @@ export default function SubmitMusic() {
           {/* ═══════════ STEP 2: FORM ═══════════ */}
           {step === 2 && (
             <div className="max-w-2xl">
+
+              {canceled && (
+                <div className="flex items-center justify-between gap-3 px-5 py-3.5 mb-5 border border-amber-500/25 bg-amber-950/10 text-amber-200/70 text-xs">
+                  <span>Payment canceled — your info wasn't charged. Pick up where you left off whenever you're ready.</span>
+                  <button onClick={() => setCanceled(false)} className="text-amber-200/40 hover:text-amber-200/80 flex-shrink-0">✕</button>
+                </div>
+              )}
 
               {/* Service banner */}
               <div className={`flex items-center justify-between px-5 py-3.5 mb-7 border ${
