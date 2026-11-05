@@ -255,7 +255,7 @@ export default function TermsOfUse() {
                 </p>
                 <div className="text-white/90">
                   <p className="mb-2"><strong className="text-purple-400">Website:</strong> Cry808.com</p>
-                  <p><strong className="text-purple-400">Email:</strong> network.sapient@gmail.com</p>
+                  <p><strong className="text-purple-400">Email:</strong> contact@pluggpress.com</p>
                 </div>
               </div>
             </section>

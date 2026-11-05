@@ -21,7 +21,7 @@ export default function Contact() {
     e.preventDefault();
 
     // Create mailto link with form data
-    const mailtoLink = `mailto:network.sapient@gmail.com?subject=${encodeURIComponent(formData.subject)}&body=${encodeURIComponent(
+    const mailtoLink = `mailto:contact@pluggpress.com?subject=${encodeURIComponent(formData.subject)}&body=${encodeURIComponent(
       `Name: ${formData.name}\nEmail: ${formData.email}\n\nMessage:\n${formData.message}`
     )}`;
 
@@ -72,8 +72,8 @@ export default function Contact() {
                 </div>
                 <div>
                   <h3 className="text-white font-semibold mb-1">Email</h3>
-                  <a href="mailto:network.sapient@gmail.com" className="text-purple-400 hover:text-purple-300 transition-colors">
-                    network.sapient@gmail.com
+                  <a href="mailto:contact@pluggpress.com" className="text-purple-400 hover:text-purple-300 transition-colors">
+                    contact@pluggpress.com
                   </a>
                 </div>
               </div>

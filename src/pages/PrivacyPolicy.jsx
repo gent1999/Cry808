@@ -190,7 +190,7 @@ export default function PrivacyPolicy() {
                 </p>
                 <div className="text-white/70">
                   <p className="mb-2"><strong className="text-white">Website:</strong> Cry808.com</p>
-                  <p><strong className="text-white">Email:</strong> network.sapient@gmail.com</p>
+                  <p><strong className="text-white">Email:</strong> contact@pluggpress.com</p>
                 </div>
               </div>
             </section>
