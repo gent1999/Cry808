@@ -24,7 +24,6 @@ import SubmissionsList from "./pages/admin/SubmissionsList";
 import Finance from "./pages/admin/Finance";
 import Transactions from "./pages/admin/Transactions";
 import RevenueSources from "./pages/admin/RevenueSources";
-import Cortex from "./pages/admin/Cortex";
 import Newsletter from "./pages/admin/Newsletter";
 import ArtistPage from "./pages/ArtistPage";
 import Artists from "./pages/Artists";
@@ -205,7 +204,6 @@ export default function App() {
           <Route path="/admin/finance" element={<Finance />} />
           <Route path="/admin/finance/transactions" element={<Transactions />} />
           <Route path="/admin/finance/sources" element={<RevenueSources />} />
-          <Route path="/admin/cortex" element={<Cortex />} />
           <Route path="/admin/newsletter" element={<Newsletter />} />
           <Route path="/admin/artists" element={<ArtistsList />} />
           <Route path="/admin/artists/create" element={<ArtistCreate />} />
