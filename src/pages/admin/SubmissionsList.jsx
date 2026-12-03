@@ -88,6 +88,7 @@ const typeStyle = {
   regular:  'text-sky-400 border-sky-800/60',
   priority: 'text-purple-400 border-purple-700/60',
   genius:   'text-yellow-400 border-yellow-700/60',
+  bundle:   'text-amber-300 border-amber-500/70',
   free:     'text-gray-400 border-gray-700/60',
 };
 
@@ -96,6 +97,7 @@ const typeLabel = {
   regular:  '📰 Regular',
   priority: '💰 Paid',
   genius:   '📝 Genius',
+  bundle:   '🎬 Double Feature',
   free:     '🆓 Free',
 };
 
@@ -455,6 +457,20 @@ const SubmissionsList = () => {
                       <span className="text-[11px] font-mono text-gray-400 truncate">{selectedSubmission.spotify_url}</span>
                     </a>
                   )}
+                </div>
+              )}
+
+              {/* Double Feature Bundle: this is the Cry808 half; the ArtistHeat
+                  half is managed separately in the ArtistHeat admin. */}
+              {selectedSubmission.submission_type === 'bundle' && (
+                <div className="border border-amber-500/40 bg-amber-950/20 p-4">
+                  <p className="text-[10px] font-mono text-amber-300 uppercase tracking-widest mb-2">🎬 Double Feature Bundle</p>
+                  <p className="text-[11px] font-mono text-gray-300 leading-relaxed">
+                    One $10 payment covers this Cry808 article <span className="text-gray-500">($5 recorded here)</span> and
+                    ArtistHeat submission <span className="text-amber-300">#{selectedSubmission.bundle_partner_id ?? '?'}</span> <span className="text-gray-500">($5 recorded there)</span>.
+                    Publish this one here; the ArtistHeat article is completed in the ArtistHeat admin.
+                  </p>
+                  <p className="text-[10px] font-mono text-gray-600 mt-2 break-all">Bundle {selectedSubmission.bundle_ref}</p>
                 </div>
               )}
 
