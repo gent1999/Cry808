@@ -89,6 +89,7 @@ const typeStyle = {
   priority: 'text-purple-400 border-purple-700/60',
   genius:   'text-yellow-400 border-yellow-700/60',
   bundle:   'text-amber-300 border-amber-500/70',
+  custom:   'text-fuchsia-300 border-fuchsia-500/70',
   free:     'text-gray-400 border-gray-700/60',
 };
 
@@ -98,7 +99,38 @@ const typeLabel = {
   priority: '💰 Paid',
   genius:   '📝 Genius',
   bundle:   '🎬 Double Feature',
+  custom:   '⭐ Custom Package',
   free:     '🆓 Free',
+};
+
+// Custom packages sold on PluggPress (Server808 utils/packages.js). Published,
+// featured and promoted MANUALLY: no "Publish as Article" for these.
+const PACKAGES = {
+  cry808_custom_1: {
+    name: 'Cry808 Custom 1',
+    services: [
+      'Cry808 custom article or artist interview',
+      'Featured article placement at the top of the Cry808 homepage',
+      'Custom Instagram promotional graphic',
+      'Instagram collaboration post',
+      'Article slides, artist pictures and optional music snippets',
+    ],
+  },
+};
+const isCustom = s => s?.submission_type === 'custom';
+const packageName = s => PACKAGES[s?.package]?.name || s?.package || 'Custom package';
+const label = s => (isCustom(s) ? `⭐ ${packageName(s)}` : typeLabel[s.submission_type] || typeLabel.regular);
+const packageDetails = s => {
+  let d = s?.package_details;
+  if (typeof d === 'string') { try { d = JSON.parse(d); } catch { d = null; } }
+  const urls = v => (Array.isArray(v) ? v.filter(u => /^https?:\/\//i.test(u)) : []);
+  return { images: urls(d?.additional_images), snippets: urls(d?.snippet_links) };
+};
+const safeUrl = u => (/^https?:\/\//i.test(u || '') ? u : null);
+const paymentStyle = {
+  completed: 'text-emerald-400',
+  pending:   'text-amber-400',
+  abandoned: 'text-gray-500',
 };
 
 // ── Main component ─────────────────────────────────────────────────────────────
@@ -290,8 +322,11 @@ const SubmissionsList = () => {
                         {/* Type */}
                         <td className="px-4 py-3">
                           <span className={`text-[9px] font-mono font-bold uppercase px-1.5 py-0.5 border ${typeStyle[s.submission_type] || typeStyle.regular}`}>
-                            {typeLabel[s.submission_type] || typeLabel.regular}
+                            {label(s)}
                           </span>
+                          {isCustom(s) && s.payment_status !== 'completed' && (
+                            <div className="mt-1 text-[9px] font-mono uppercase text-gray-500">payment {s.payment_status || 'unknown'}</div>
+                          )}
                         </td>
 
                         {/* Amount */}
@@ -314,7 +349,13 @@ const SubmissionsList = () => {
                               className="text-[10px] font-mono px-2.5 py-1.5 border border-gray-700/60 text-gray-400 hover:border-sky-700/60 hover:text-sky-300 transition-colors whitespace-nowrap">
                               Details
                             </button>
-                            {s.submission_status === 'pending' && (
+                            {s.submission_status === 'pending' && isCustom(s) && (
+                              <button onClick={() => handleStatus(s.id, 'approved')}
+                                className="text-[10px] font-mono px-2.5 py-1.5 border border-emerald-700/60 text-emerald-400 hover:bg-emerald-950/30 transition-colors whitespace-nowrap">
+                                ✓ Mark completed
+                              </button>
+                            )}
+                            {s.submission_status === 'pending' && !isCustom(s) && (
                               <>
                                 <button onClick={() => handlePublish(s.id)} disabled={publishingId === s.id}
                                   className="text-[10px] font-mono px-2.5 py-1.5 border border-emerald-700/60 text-emerald-400 hover:bg-emerald-950/30 transition-colors disabled:opacity-40 whitespace-nowrap">
@@ -325,6 +366,12 @@ const SubmissionsList = () => {
                                   Reject
                                 </button>
                               </>
+                            )}
+                            {s.submission_status === 'pending' && isCustom(s) && (
+                              <button onClick={() => handleStatus(s.id, 'rejected')}
+                                className="text-[10px] font-mono px-2.5 py-1.5 border border-red-800/60 text-red-400 hover:bg-red-950/20 transition-colors whitespace-nowrap">
+                                Reject
+                              </button>
                             )}
                           </div>
                         </td>
@@ -364,12 +411,18 @@ const SubmissionsList = () => {
               {/* Status chips */}
               <div className="flex flex-wrap gap-2">
                 <span className={`text-[9px] font-mono font-bold uppercase px-2 py-1 border ${typeStyle[selectedSubmission.submission_type] || typeStyle.regular}`}>
-                  {typeLabel[selectedSubmission.submission_type] || typeLabel.regular}
+                  {label(selectedSubmission)}
                 </span>
                 <span className={`text-[9px] font-mono font-bold uppercase px-2 py-1 border ${statusStyle[selectedSubmission.submission_status] || 'text-gray-500 border-gray-800'}`}>
                   {selectedSubmission.submission_status}
                 </span>
-                {selectedSubmission.payment_amount > 0 ? (
+                {isCustom(selectedSubmission) ? (
+                  <span className={`text-[9px] font-mono font-bold uppercase px-2 py-1 border border-gray-700/60 ${paymentStyle[selectedSubmission.payment_status] || 'text-gray-500'}`}>
+                    {selectedSubmission.payment_status === 'completed'
+                      ? `💰 ${fmtPrice(selectedSubmission.payment_amount)} Paid`
+                      : `Payment ${selectedSubmission.payment_status || 'unknown'}`}
+                  </span>
+                ) : selectedSubmission.payment_amount > 0 ? (
                   <span className="text-[9px] font-mono font-bold uppercase px-2 py-1 border text-emerald-400 border-emerald-700/60">
                     💰 {fmtPrice(selectedSubmission.payment_amount)} Paid
                   </span>
@@ -413,7 +466,7 @@ const SubmissionsList = () => {
               {/* Content */}
               {selectedSubmission.content && (
                 <div className="border border-gray-800/60 bg-[#0a0e14] p-4">
-                  <p className="text-[10px] font-mono text-gray-600 uppercase tracking-widest mb-2">Content</p>
+                  <p className="text-[10px] font-mono text-gray-600 uppercase tracking-widest mb-2">{isCustom(selectedSubmission) ? 'Additional Information / Special Requests' : 'Content'}</p>
                   <p className="text-sm text-gray-300 whitespace-pre-wrap leading-relaxed">{selectedSubmission.content}</p>
                 </div>
               )}
@@ -474,6 +527,54 @@ const SubmissionsList = () => {
                 </div>
               )}
 
+              {/* Custom package (e.g. Cry808 Custom 1): everything the artist sent.
+                  Publication, homepage feature and Instagram promotion are manual. */}
+              {isCustom(selectedSubmission) && (() => {
+                const s = selectedSubmission;
+                const { images, snippets } = packageDetails(s);
+                const links = [['Spotify', s.spotify_url], ['YouTube', s.youtube_url], ['Apple Music', s.apple_music_url], ['SoundCloud', s.soundcloud_url]]
+                  .filter(([, u]) => safeUrl(u));
+                return (
+                  <div className="border border-fuchsia-500/40 bg-fuchsia-950/10 p-4 space-y-4">
+                    <div>
+                      <p className="text-[10px] font-mono text-fuchsia-300 uppercase tracking-widest mb-2">⭐ {packageName(s)} · {fmtPrice(s.payment_amount)}</p>
+                      <p className="text-[11px] font-mono text-gray-400 mb-2">Included services (do these manually; nothing is published or featured automatically):</p>
+                      <ul className="space-y-1 text-[11px] font-mono text-gray-300">
+                        {(PACKAGES[s.package]?.services || []).map(x => <li key={x}>✓ {x}</li>)}
+                      </ul>
+                    </div>
+                    <div className="text-[11px] font-mono text-gray-300 space-y-1">
+                      <p><span className="text-gray-600">Instagram: </span>{s.instagram_url || '—'}</p>
+                      {links.map(([n, u]) => (
+                        <p key={n} className="truncate"><span className="text-gray-600">{n}: </span>
+                          <a href={u} target="_blank" rel="noopener noreferrer" className="text-sky-400 hover:underline">{u}</a></p>
+                      ))}
+                    </div>
+                    {snippets.length > 0 && (
+                      <div>
+                        <p className="text-[10px] font-mono text-gray-600 uppercase tracking-widest mb-1.5">Music Snippets ({snippets.length})</p>
+                        {snippets.map((u, i) => (
+                          <a key={i} href={u} target="_blank" rel="noopener noreferrer" className="block text-[11px] font-mono text-sky-400 hover:underline truncate">{u}</a>
+                        ))}
+                      </div>
+                    )}
+                    <div>
+                      <p className="text-[10px] font-mono text-gray-600 uppercase tracking-widest mb-1.5">Artist Pictures ({images.length})</p>
+                      {images.length ? (
+                        <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
+                          {images.map((u, i) => (
+                            <a key={i} href={u} target="_blank" rel="noopener noreferrer" title="View full size">
+                              <img src={u} alt={`Artist picture ${i + 1}`} className="w-full aspect-square object-cover border border-gray-800/60 hover:border-sky-700/60" />
+                            </a>
+                          ))}
+                        </div>
+                      ) : <p className="text-[11px] font-mono text-gray-600">None sent</p>}
+                    </div>
+                    <p className="text-[10px] font-mono text-gray-600 break-all">Order {s.bundle_ref}</p>
+                  </div>
+                );
+              })()}
+
               {/* Payment */}
               <div className="border border-gray-800/60 bg-[#0a0e14] p-4">
                 <p className="text-[10px] font-mono text-gray-600 uppercase tracking-widest mb-3">Payment</p>
@@ -483,7 +584,7 @@ const SubmissionsList = () => {
                     ['ID',      <span className="text-gray-400 break-all">{selectedSubmission.payment_id || '—'}</span>],
                     selectedSubmission.stripe_session_id &&
                       ['Session', <span className="text-gray-400 break-all">{selectedSubmission.stripe_session_id}</span>],
-                    ['Status',  <span className="text-emerald-400">{selectedSubmission.payment_status}</span>],
+                    ['Status',  <span className={isCustom(selectedSubmission) ? (paymentStyle[selectedSubmission.payment_status] || 'text-gray-500') : 'text-emerald-400'}>{selectedSubmission.payment_status}</span>],
                     ['Date',    <span className="text-gray-400">{fmtFull(selectedSubmission.created_at)}</span>],
                   ].filter(Boolean).map(([label, val]) => (
                     <div key={label} className="flex items-start justify-between gap-4">
@@ -497,7 +598,19 @@ const SubmissionsList = () => {
 
             {/* Modal footer */}
             <div className="border-t border-gray-800/60 px-6 py-4 flex items-center gap-3 sticky bottom-0 bg-[#0b1019]">
-              {selectedSubmission.submission_status === 'pending' && (
+              {selectedSubmission.submission_status === 'pending' && isCustom(selectedSubmission) && (
+                <>
+                  <button onClick={() => handleStatus(selectedSubmission.id, 'approved')}
+                    className="text-[11px] font-mono px-5 py-2.5 border border-emerald-700/60 text-emerald-400 hover:bg-emerald-950/30 uppercase tracking-wider transition-colors">
+                    ✓ Mark completed
+                  </button>
+                  <button onClick={() => handleStatus(selectedSubmission.id, 'rejected')}
+                    className="text-[11px] font-mono px-5 py-2.5 border border-red-800/60 text-red-400 hover:bg-red-950/20 uppercase tracking-wider transition-colors">
+                    Reject
+                  </button>
+                </>
+              )}
+              {selectedSubmission.submission_status === 'pending' && !isCustom(selectedSubmission) && (
                 <>
                   <button onClick={() => handlePublish(selectedSubmission.id)} disabled={publishingId === selectedSubmission.id}
                     className="text-[11px] font-mono px-5 py-2.5 border border-emerald-700/60 text-emerald-400 hover:bg-emerald-950/30 uppercase tracking-wider transition-colors disabled:opacity-40">
