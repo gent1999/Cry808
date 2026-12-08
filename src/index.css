@@ -497,3 +497,61 @@ html, body {
 .content-command-center .content-main select {
   border-radius: 0 !important;
 }
+
+/* ── Admin on phones and tablets (below lg) ─────────────────────────────────
+   AdminMobileNav adds a 56px top bar with a menu button; each page's fixed
+   sidebar (aside.admin-side) slides in from the left when body.admin-nav-open
+   is set. Desktop (lg and up) keeps the sidebar pinned as before. */
+@media (max-width: 1023.98px) {
+  body.admin-mobilebar {
+    padding-top: 3.5rem;
+  }
+
+  body.admin-mobilebar aside.admin-side {
+    top: 3.5rem;
+    z-index: 48;
+    width: min(300px, 86vw);
+    transform: translateX(-102%);
+    transition: transform 0.22s ease, visibility 0s linear 0.22s;
+    box-shadow: none;
+    visibility: hidden;
+  }
+
+  body.admin-mobilebar.admin-nav-open aside.admin-side {
+    transform: none;
+    visibility: visible;
+    transition: transform 0.22s ease, visibility 0s;
+    box-shadow: 20px 0 80px rgba(0, 0, 0, 0.5);
+  }
+
+  body.admin-mobilebar.admin-nav-open {
+    overflow: hidden;
+  }
+
+  /* Grid items may shrink below their content, so long titles truncate
+     instead of pushing the page wider than the screen. */
+  body.admin-mobilebar .grid > * {
+    min-width: 0;
+  }
+
+  /* The dashboard status pills wrap onto several rows on a phone; let them
+     scroll away instead of pinning a tall bar under the menu bar. */
+  body.admin-mobilebar .admin-topbar {
+    position: static;
+  }
+}
+
+@media (max-width: 639.98px) {
+  .admin-command-center .admin-main {
+    padding: 14px 12px !important;
+  }
+
+  .finance-command-center .finance-main .text-2xl {
+    font-size: 1.4rem !important;
+  }
+
+  .finance-command-center .finance-main [class*="min-h-\[80px\]"] {
+    min-height: 92px !important;
+    padding: 14px !important;
+  }
+}

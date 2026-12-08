@@ -55,7 +55,7 @@ function Sidebar({ admin, stats, onLogout }) {
   ];
 
   return (
-    <aside className="fixed inset-y-0 left-0 z-30 flex w-[264px] flex-col border-r border-white/[0.07] bg-[#0b1019]/95 px-4 py-5 shadow-[20px_0_80px_rgba(0,0,0,.34)] backdrop-blur-xl">
+    <aside className="admin-side fixed inset-y-0 left-0 z-30 flex w-[264px] flex-col border-r border-white/[0.07] bg-[#0b1019]/95 px-4 py-5 shadow-[20px_0_80px_rgba(0,0,0,.34)] backdrop-blur-xl">
       <button onClick={() => navigate('/admin/dashboard')} className="mb-7 flex items-center gap-3 rounded-2xl px-2 py-2 text-left transition hover:bg-white/[0.04]">
         <span className="grid h-11 w-11 place-items-center overflow-hidden rounded-2xl bg-transparent shadow-[0_14px_34px_rgba(124,58,237,.18)]">
           <img src={logo} alt="Cry808" className="h-full w-full object-contain" />
@@ -159,12 +159,12 @@ function MetricCard({ label, value, meta, tone = 'slate', trend }) {
     rose: 'text-rose-300 bg-rose-400/10',
   };
   return (
-    <div className="group rounded-[26px] border border-white/[0.07] bg-[#111827]/72 p-5 shadow-[0_18px_54px_rgba(0,0,0,.22)] transition duration-200 hover:-translate-y-0.5 hover:bg-[#152033]/82">
-      <div className="mb-5 flex items-center justify-between gap-3">
+    <div className="group min-w-0 rounded-[26px] border border-white/[0.07] bg-[#111827]/72 p-4 sm:p-5 shadow-[0_18px_54px_rgba(0,0,0,.22)] transition duration-200 hover:-translate-y-0.5 hover:bg-[#152033]/82">
+      <div className="mb-3 flex items-center justify-between gap-2 sm:mb-5">
         <div className="text-sm font-medium text-slate-400">{label}</div>
         {trend != null && <span className={`rounded-full px-2.5 py-1 text-xs font-semibold ${trend >= 0 ? 'bg-emerald-400/10 text-emerald-300' : 'bg-rose-400/10 text-rose-300'}`}>{trend >= 0 ? '+' : ''}{trend}%</span>}
       </div>
-      <div className={`inline-flex rounded-2xl px-3 py-1.5 text-3xl font-semibold tracking-tight ${tones[tone]}`}>{value}</div>
+      <div className={`inline-flex rounded-2xl px-3 py-1.5 text-2xl font-semibold sm:text-3xl tracking-tight ${tones[tone]}`}>{value}</div>
       {meta && <div className="mt-3 text-sm text-slate-500">{meta}</div>}
     </div>
   );
@@ -460,7 +460,7 @@ export default function AdminDashboard() {
     return (
       <div className="admin-command-center grid min-h-screen place-items-center bg-[#070b12] text-white">
         <div className="pointer-events-none fixed inset-0 bg-[radial-gradient(circle_at_45%_35%,rgba(59,130,246,.16),transparent_28%),radial-gradient(circle_at_58%_48%,rgba(139,92,246,.14),transparent_30%)]" />
-        <div className="relative w-[360px] border border-white/[0.08] bg-[#0d1421]/90 p-7 shadow-[0_28px_90px_rgba(0,0,0,.45)]">
+        <div className="relative w-[min(360px,calc(100vw-2rem))] border border-white/[0.08] bg-[#0d1421]/90 p-7 shadow-[0_28px_90px_rgba(0,0,0,.45)]">
           <div className="mx-auto mb-5 grid h-16 w-16 place-items-center border border-white/[0.08] bg-white/[0.04]">
             <div className="admin-loader-ring" />
           </div>
@@ -483,8 +483,8 @@ export default function AdminDashboard() {
       <div className="pointer-events-none fixed inset-0 bg-[radial-gradient(circle_at_20%_0%,rgba(59,130,246,.16),transparent_28%),radial-gradient(circle_at_80%_10%,rgba(139,92,246,.14),transparent_30%),linear-gradient(180deg,#070b12_0%,#0a0f1a_48%,#070b12_100%)]" />
       <Sidebar admin={admin} stats={{ ...stats, submissions: pendingSubmissions }} onLogout={logout} />
 
-      <div className="relative ml-[264px] min-h-screen">
-        <header className="admin-topbar sticky top-0 z-20 border-b border-white/[0.07] bg-[#070b12]/82 px-8 py-3 backdrop-blur-xl">
+      <div className="relative lg:ml-[264px] min-h-screen">
+        <header className="admin-topbar sticky top-0 z-20 border-b border-white/[0.07] bg-[#070b12]/82 px-4 py-3 backdrop-blur-xl sm:px-8">
           <div className="flex flex-wrap items-center justify-between gap-3">
             <div className="flex flex-wrap items-center gap-2.5">
               <Pill tone="green" pulse>Online</Pill>
@@ -500,8 +500,8 @@ export default function AdminDashboard() {
           </div>
         </header>
 
-        <main className="admin-main px-8 py-7">
-          <section className="mb-6 grid gap-4 md:grid-cols-3 xl:grid-cols-5 2xl:grid-cols-9">
+        <main className="admin-main px-4 py-5 sm:px-8 sm:py-7">
+          <section className="mb-6 grid grid-cols-2 gap-3 sm:gap-4 md:grid-cols-3 xl:grid-cols-5 2xl:grid-cols-9">
             <MetricCard label="Articles" value={num(stats.total)} meta="Total library" tone="blue" />
             <MetricCard label="Published" value={num(stats.published)} meta="Live content" tone="green" />
             <MetricCard label="Featured" value={num(stats.featured)} meta="Homepage priority" tone="amber" />
@@ -541,7 +541,7 @@ export default function AdminDashboard() {
 
           <section className="mb-6 grid gap-5 xl:grid-cols-[.9fr_1.1fr]">
             <Panel title="Revenue Snapshot" subtitle="Net, pending, expenses, and profit" icon="finance" right={<button onClick={() => navigate('/admin/finance')} className="rounded-full bg-white/[0.06] px-3 py-1 text-xs font-semibold text-slate-300 transition hover:bg-white/[0.1]">Open Finance</button>}>
-              <div className="grid gap-3 p-5 sm:grid-cols-2">
+              <div className="grid grid-cols-2 gap-3 p-4 sm:p-5">
                 {finance ? [
                   ['Net Revenue', money(finance.totalNetRevenue), 'text-emerald-300'],
                   ['Pending', money(finance.pendingRevenue), 'text-amber-300'],
@@ -552,7 +552,7 @@ export default function AdminDashboard() {
                 ].map(([label, value, color]) => (
                   <div key={label} className="rounded-2xl bg-white/[0.035] p-4">
                     <div className="text-sm text-slate-500">{label}</div>
-                    <div className={`mt-2 text-2xl font-semibold ${color}`}>{value}</div>
+                    <div className={`mt-2 truncate text-xl font-semibold sm:text-2xl ${color}`}>{value}</div>
                   </div>
                 )) : <div className="col-span-2 py-10 text-center text-sm text-slate-500">No finance data available</div>}
               </div>

@@ -32,7 +32,7 @@ function SidePanel() {
   ];
 
   return (
-    <aside className="fixed inset-y-0 left-0 z-30 flex w-[264px] flex-col border-r border-white/[0.07] bg-[#0b1019]/95 px-4 py-5 shadow-[20px_0_80px_rgba(0,0,0,.34)] backdrop-blur-xl">
+    <aside className="admin-side fixed inset-y-0 left-0 z-30 flex w-[264px] flex-col border-r border-white/[0.07] bg-[#0b1019]/95 px-4 py-5 shadow-[20px_0_80px_rgba(0,0,0,.34)] backdrop-blur-xl">
       <button onClick={() => navigate('/admin/dashboard')} className="mb-7 flex items-center gap-3 text-left">
         <span className="grid h-11 w-11 place-items-center overflow-hidden bg-transparent">
           <img src={logo} alt="Cry808" className="h-full w-full object-contain" />
@@ -158,9 +158,9 @@ export default function ArtistCreate() {
       <div className="pointer-events-none fixed inset-0 bg-[radial-gradient(circle_at_20%_0%,rgba(59,130,246,.16),transparent_28%),radial-gradient(circle_at_80%_10%,rgba(139,92,246,.14),transparent_30%)]" />
       <SidePanel />
 
-      <div className="relative ml-[264px] min-h-screen">
-        <header className="sticky top-0 z-20 border-b border-white/[0.07] bg-[#070b12]/82 px-8 py-3 backdrop-blur-xl">
-          <div className="flex h-8 items-center justify-between">
+      <div className="relative lg:ml-[264px] min-h-screen">
+        <header className="sticky top-0 z-20 border-b border-white/[0.07] bg-[#070b12]/82 px-4 py-3 backdrop-blur-xl sm:px-8">
+          <div className="flex min-h-8 flex-wrap items-center justify-between gap-x-3 gap-y-2">
             <div className="flex items-center gap-2 text-sm text-slate-400">
               <button onClick={() => navigate('/admin/dashboard')} className="hover:text-white transition">Dashboard</button>
               <span className="text-slate-600">/</span>
@@ -171,7 +171,7 @@ export default function ArtistCreate() {
           </div>
         </header>
 
-        <main className="px-8 py-8 max-w-2xl">
+        <main className="px-4 py-5 sm:px-8 sm:py-8 max-w-2xl">
           <div className="mb-8">
             <h1 className="text-2xl font-bold tracking-tight text-white">New Artist Profile</h1>
             <p className="mt-1 text-sm text-slate-500">Add a bio and photo for an artist featured on Cry808.</p>

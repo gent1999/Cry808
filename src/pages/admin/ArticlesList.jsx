@@ -73,7 +73,7 @@ function ContentSidePanel({ total, submissions = 0 }) {
   ];
 
   return (
-    <aside className="content-side-panel fixed inset-y-0 left-0 z-30 flex w-[264px] flex-col border-r border-white/[0.07] bg-[#0b1019]/95 px-4 py-5 shadow-[20px_0_80px_rgba(0,0,0,.34)] backdrop-blur-xl">
+    <aside className="admin-side content-side-panel fixed inset-y-0 left-0 z-30 flex w-[264px] flex-col border-r border-white/[0.07] bg-[#0b1019]/95 px-4 py-5 shadow-[20px_0_80px_rgba(0,0,0,.34)] backdrop-blur-xl">
       <button onClick={() => navigate('/admin/dashboard')} className="mb-7 flex items-center gap-3 text-left">
         <span className="grid h-11 w-11 place-items-center overflow-hidden bg-transparent shadow-[0_14px_34px_rgba(124,58,237,.18)]">
           <img src={logo} alt="Cry808" className="h-full w-full object-contain" />
@@ -132,7 +132,7 @@ export default function ArticlesList() {
   const [anaLoading,  setAnaLoading]  = useState(true);
   const [gaPages,     setGaPages]     = useState({});
   const [gscPages,    setGscPages]    = useState({});
-  const [viewMode,    setViewMode]    = useState('list');
+  const [viewMode,    setViewMode]    = useState(() => (typeof window !== 'undefined' && window.matchMedia('(max-width: 639px)').matches ? 'grid' : 'list'));
   const [search,      setSearch]      = useState('');
   const [sortBy,      setSortBy]      = useState('newest');
   const [filterFeat,  setFilterFeat]  = useState(false);
@@ -262,7 +262,7 @@ export default function ArticlesList() {
 
   if (artLoading) return (
     <div className="admin-command-center grid min-h-screen place-items-center bg-[#070b12] text-white">
-      <div className="relative w-[360px] border border-white/[0.08] bg-[#0d1421]/90 p-7 shadow-[0_28px_90px_rgba(0,0,0,.45)]">
+      <div className="relative w-[min(360px,calc(100vw-2rem))] border border-white/[0.08] bg-[#0d1421]/90 p-7 shadow-[0_28px_90px_rgba(0,0,0,.45)]">
         <div className="mx-auto mb-5 grid h-16 w-16 place-items-center border border-white/[0.08] bg-white/[0.04]">
           <div className="admin-loader-ring" />
         </div>
@@ -280,11 +280,11 @@ export default function ArticlesList() {
     <div className="admin-command-center content-command-center min-h-screen bg-[#070b12] text-white">
       <div className="pointer-events-none fixed inset-0 bg-[radial-gradient(circle_at_20%_0%,rgba(59,130,246,.16),transparent_28%),radial-gradient(circle_at_80%_10%,rgba(139,92,246,.14),transparent_30%),linear-gradient(180deg,#070b12_0%,#0a0f1a_48%,#070b12_100%)]" />
       <ContentSidePanel total={articles.length} />
-      <div className="relative ml-[264px] min-h-screen">
+      <div className="relative lg:ml-[264px] min-h-screen">
 
       {/* ── Command Bar ──────────────────────────────────────────────────────── */}
-      <header className="sticky top-0 z-20 border-b border-white/[0.07] bg-[#070b12]/82 px-8 py-3 backdrop-blur-xl">
-        <div className="flex h-8 items-center justify-between">
+      <header className="sticky top-0 z-20 border-b border-white/[0.07] bg-[#070b12]/82 px-4 py-3 backdrop-blur-xl sm:px-8">
+        <div className="flex min-h-8 flex-wrap items-center justify-between gap-x-3 gap-y-2">
           <div className="flex items-center gap-3">
             <button onClick={() => navigate('/admin/dashboard')}
               className="text-xs text-slate-500 hover:text-slate-200 uppercase tracking-[.16em] font-semibold transition-colors">
@@ -313,7 +313,7 @@ export default function ArticlesList() {
         </div>
       </header>
 
-      <main className="content-main px-8 py-7 space-y-5">
+      <main className="content-main px-4 py-5 sm:px-8 sm:py-7 space-y-5">
 
         {error && (
           <div className="border border-red-800/60 bg-red-950/20 px-4 py-2.5 text-xs font-mono text-red-400 uppercase tracking-wider">
@@ -323,7 +323,7 @@ export default function ArticlesList() {
 
         {/* ── Summary Row ──────────────────────────────────────────────────── */}
         <section>
-          <div className="grid grid-cols-8 gap-px bg-gray-800/30">
+          <div className="grid grid-cols-2 gap-px bg-gray-800/30 sm:grid-cols-4 xl:grid-cols-8">
             <SumCard label="Total Articles" value={fmt(articles.length)}        border="border-l-blue-700"    accent="text-blue-300" />
             <SumCard label="Published"      value={fmt(articles.length)}        border="border-l-emerald-700" accent="text-emerald-400" />
             <SumCard label="In Carousel"    value={`${fmt(summary.featured)}/5`} border="border-l-amber-700"   accent="text-amber-400" />
@@ -539,7 +539,7 @@ export default function ArticlesList() {
 
         ) : (
           /* ── GRID VIEW ───────────────────────────────────────────────────── */
-          <div className="grid grid-cols-3 gap-3 xl:grid-cols-4">
+          <div className="grid grid-cols-2 gap-3 md:grid-cols-3 xl:grid-cols-4">
             {filtered.map(article => {
               const { ga, gsc } = article;
               return (

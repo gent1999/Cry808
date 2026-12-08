@@ -2,6 +2,7 @@ import React, { useEffect } from "react";
 import { BrowserRouter as Router, Routes, Route, useLocation } from "react-router-dom";
 import { HelmetProvider } from "react-helmet-async";
 import Navbar from "./components/Navbar";
+import AdminMobileNav from "./components/AdminMobileNav";
 import { initGA, logPageView } from "./utils/analytics";
 import Home from "./pages/Home";
 import About from "./pages/About";
@@ -72,6 +73,7 @@ export default function App() {
       <Router>
         <AnalyticsTracker />
         <PublicOverlays />
+        <AdminMobileNav />
         <div className="min-h-screen bg-black overflow-x-hidden">
         <Routes>
           {/* Public Routes with Navbar */}

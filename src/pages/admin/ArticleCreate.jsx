@@ -35,7 +35,7 @@ function SidePanel() {
   ];
 
   return (
-    <aside className="content-side-panel fixed inset-y-0 left-0 z-30 flex w-[264px] flex-col border-r border-white/[0.07] bg-[#0b1019]/95 px-4 py-5 shadow-[20px_0_80px_rgba(0,0,0,.34)] backdrop-blur-xl">
+    <aside className="admin-side content-side-panel fixed inset-y-0 left-0 z-30 flex w-[264px] flex-col border-r border-white/[0.07] bg-[#0b1019]/95 px-4 py-5 shadow-[20px_0_80px_rgba(0,0,0,.34)] backdrop-blur-xl">
       <button onClick={() => navigate('/admin/dashboard')} className="mb-7 flex items-center gap-3 text-left">
         <span className="grid h-11 w-11 place-items-center overflow-hidden bg-transparent">
           <img src={logo} alt="Cry808" className="h-full w-full object-contain" />
@@ -240,11 +240,11 @@ const ArticleCreate = () => {
       <div className="pointer-events-none fixed inset-0 bg-[radial-gradient(circle_at_20%_0%,rgba(59,130,246,.16),transparent_28%),radial-gradient(circle_at_80%_10%,rgba(139,92,246,.14),transparent_30%)]" />
       <SidePanel />
 
-      <div className="relative ml-[264px] min-h-screen">
+      <div className="relative lg:ml-[264px] min-h-screen">
 
         {/* ── Header ── */}
-        <header className="sticky top-0 z-20 border-b border-white/[0.07] bg-[#070b12]/82 px-8 py-3 backdrop-blur-xl">
-          <div className="flex h-8 items-center justify-between">
+        <header className="sticky top-0 z-20 border-b border-white/[0.07] bg-[#070b12]/82 px-4 py-3 backdrop-blur-xl sm:px-8">
+          <div className="flex min-h-8 flex-wrap items-center justify-between gap-x-3 gap-y-2">
             <div className="flex items-center gap-3">
               <button onClick={() => navigate('/admin/dashboard')}
                 className="text-xs text-slate-500 hover:text-slate-200 uppercase tracking-[.16em] font-semibold transition-colors">
@@ -268,7 +268,7 @@ const ArticleCreate = () => {
           </div>
         </header>
 
-        <main className="px-8 py-7">
+        <main className="px-4 py-5 sm:px-8 sm:py-7">
           <form onSubmit={handleSubmit} className="max-w-3xl space-y-5">
 
             {/* Error */}

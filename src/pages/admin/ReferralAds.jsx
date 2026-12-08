@@ -32,7 +32,7 @@ function ContentSidePanel() {
   ];
 
   return (
-    <aside className="content-side-panel fixed inset-y-0 left-0 z-30 flex w-[264px] flex-col border-r border-white/[0.07] bg-[#0b1019]/95 px-4 py-5 shadow-[20px_0_80px_rgba(0,0,0,.34)] backdrop-blur-xl">
+    <aside className="admin-side content-side-panel fixed inset-y-0 left-0 z-30 flex w-[264px] flex-col border-r border-white/[0.07] bg-[#0b1019]/95 px-4 py-5 shadow-[20px_0_80px_rgba(0,0,0,.34)] backdrop-blur-xl">
       <button onClick={() => navigate('/admin/dashboard')} className="mb-7 flex items-center gap-3 text-left">
         <span className="grid h-11 w-11 place-items-center overflow-hidden bg-transparent">
           <img src={logo} alt="Cry808" className="h-full w-full object-contain" />
@@ -201,11 +201,11 @@ export default function ReferralAds() {
       <div className="pointer-events-none fixed inset-0 bg-[radial-gradient(circle_at_20%_0%,rgba(59,130,246,.16),transparent_28%),radial-gradient(circle_at_80%_10%,rgba(139,92,246,.14),transparent_30%),linear-gradient(180deg,#070b12_0%,#0a0f1a_48%,#070b12_100%)]" />
       <ContentSidePanel />
 
-      <div className="relative ml-[264px] min-h-screen">
+      <div className="relative lg:ml-[264px] min-h-screen">
 
         {/* ── Header ── */}
-        <header className="sticky top-0 z-20 border-b border-white/[0.07] bg-[#070b12]/82 px-8 py-3 backdrop-blur-xl">
-          <div className="flex h-8 items-center justify-between">
+        <header className="sticky top-0 z-20 border-b border-white/[0.07] bg-[#070b12]/82 px-4 py-3 backdrop-blur-xl sm:px-8">
+          <div className="flex min-h-8 flex-wrap items-center justify-between gap-x-3 gap-y-2">
             <div className="flex items-center gap-3">
               <button onClick={() => navigate('/admin/dashboard')}
                 className="text-xs text-slate-500 hover:text-slate-200 uppercase tracking-[.16em] font-semibold transition-colors">
@@ -217,7 +217,7 @@ export default function ReferralAds() {
           </div>
         </header>
 
-        <main className="px-8 py-7 space-y-6 max-w-4xl">
+        <main className="px-4 py-5 sm:px-8 sm:py-7 space-y-6 max-w-4xl">
 
           {/* ── Notifications ── */}
           {error   && <div className="border border-red-800/60 bg-red-950/20 px-4 py-2.5 text-xs font-mono text-red-400 uppercase tracking-wider">{error}</div>}

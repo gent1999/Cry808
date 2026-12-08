@@ -33,7 +33,7 @@ function ContentSidePanel() {
   ];
 
   return (
-    <aside className="content-side-panel fixed inset-y-0 left-0 z-30 flex w-[264px] flex-col border-r border-white/[0.07] bg-[#0b1019]/95 px-4 py-5 shadow-[20px_0_80px_rgba(0,0,0,.34)] backdrop-blur-xl">
+    <aside className="admin-side content-side-panel fixed inset-y-0 left-0 z-30 flex w-[264px] flex-col border-r border-white/[0.07] bg-[#0b1019]/95 px-4 py-5 shadow-[20px_0_80px_rgba(0,0,0,.34)] backdrop-blur-xl">
       <button onClick={() => navigate('/admin/dashboard')} className="mb-7 flex items-center gap-3 text-left">
         <span className="grid h-11 w-11 place-items-center overflow-hidden bg-transparent">
           <img src={logo} alt="Cry808" className="h-full w-full object-contain" />
@@ -55,7 +55,7 @@ function ContentSidePanel() {
                   <button
                     key={labelText}
                     onClick={() => navigate(to)}
-                    className={`group flex w-full items-center gap-3 border px-3 py-2.5 text-left text-sm transition duration-200 ${
+                    className={`group flex flex-shrink-0 items-center gap-3 border px-3 py-2.5 md:w-full text-left text-sm transition duration-200 ${
                       isActive
                         ? 'border-sky-300/25 bg-sky-300/10 text-white shadow-[0_16px_44px_rgba(14,165,233,.12)]'
                         : 'border-transparent text-slate-400 hover:border-white/[0.07] hover:bg-white/[0.04] hover:text-slate-100'
@@ -447,23 +447,23 @@ export default function AdminSettings() {
 
   const AdTable = ({ title, rows }) => (
     <section className="border border-gray-800/60">
-      <div className="border-b border-gray-800/60 px-5 py-3">
+      <div className="border-b border-gray-800/60 px-3 py-3 sm:px-5">
         <h2 className="text-xs font-mono font-bold uppercase tracking-widest text-sky-300">{title}</h2>
       </div>
       <table className="w-full text-sm">
         <thead>
           <tr className="border-b border-gray-800/60">
-            <th className="px-5 py-2 text-[10px] font-mono font-semibold text-gray-600 uppercase tracking-wider text-left w-1/2">Placement</th>
-            <th className="px-5 py-2 text-[10px] font-mono font-semibold text-gray-600 uppercase tracking-wider text-left">Size</th>
-            <th className="px-5 py-2 text-[10px] font-mono font-semibold text-gray-600 uppercase tracking-wider text-right">Status</th>
+            <th className="px-3 py-2 sm:px-5 text-[10px] font-mono font-semibold text-gray-600 uppercase tracking-wider text-left w-1/2">Placement</th>
+            <th className="px-3 py-2 sm:px-5 text-[10px] font-mono font-semibold text-gray-600 uppercase tracking-wider text-left">Size</th>
+            <th className="px-3 py-2 sm:px-5 text-[10px] font-mono font-semibold text-gray-600 uppercase tracking-wider text-right">Status</th>
           </tr>
         </thead>
         <tbody className="divide-y divide-gray-800/40">
           {rows.map(({ label, size, settingKey }) => (
             <tr key={settingKey} className="hover:bg-[#111827] transition-colors">
-              <td className="px-5 py-3 text-gray-200 text-sm">{label}</td>
-              <td className="px-5 py-3 text-gray-600 text-xs font-mono">{size}</td>
-              <td className="px-5 py-3">
+              <td className="px-3 py-3 sm:px-5 text-gray-200 text-sm">{label}</td>
+              <td className="px-3 py-3 sm:px-5 text-gray-600 text-xs font-mono">{size}</td>
+              <td className="px-3 py-3 sm:px-5">
                 <div className="flex items-center justify-end gap-2">
                   <span className={`text-[10px] font-mono uppercase tracking-wide ${settings[settingKey] ? 'text-emerald-400' : 'text-gray-600'}`}>
                     {settings[settingKey] ? 'On' : 'Off'}
@@ -514,10 +514,10 @@ export default function AdminSettings() {
       <div className="pointer-events-none fixed inset-0 bg-[radial-gradient(circle_at_20%_0%,rgba(59,130,246,.16),transparent_28%),radial-gradient(circle_at_80%_10%,rgba(139,92,246,.14),transparent_30%),linear-gradient(180deg,#070b12_0%,#0a0f1a_48%,#070b12_100%)]" />
       <ContentSidePanel />
 
-      <div className="relative ml-[264px] min-h-screen flex flex-col">
+      <div className="relative lg:ml-[264px] min-h-screen flex flex-col">
 
         {/* ── Sticky Header ── */}
-        <header className="sticky top-0 z-20 border-b border-white/[0.07] bg-[#070b12]/82 px-8 py-3 backdrop-blur-xl">
+        <header className="sticky top-0 z-20 border-b border-white/[0.07] bg-[#070b12]/82 px-4 py-3 backdrop-blur-xl sm:px-8">
           <div className="flex h-8 items-center">
             <div className="flex items-center gap-3">
               <button
@@ -533,12 +533,12 @@ export default function AdminSettings() {
         </header>
 
         {/* ── Body: sub-nav + content ── */}
-        <div className="flex flex-1">
+        <div className="flex flex-1 flex-col md:flex-row">
 
-          {/* ── Left sub-nav ── */}
-          <nav className="w-52 flex-shrink-0 border-r border-white/[0.07] px-3 py-5 sticky top-[55px] self-start h-[calc(100vh-55px)] overflow-y-auto">
-            <div className="mb-3 px-3 text-[11px] font-semibold uppercase tracking-[.16em] text-slate-500/70">Sections</div>
-            <div className="space-y-1.5">
+          {/* ── Left sub-nav (a scrolling tab strip on phones) ── */}
+          <nav className="w-full overflow-x-auto border-b border-white/[0.07] px-3 py-3 md:sticky md:top-[55px] md:h-[calc(100vh-55px)] md:w-52 md:flex-shrink-0 md:self-start md:overflow-y-auto md:border-b-0 md:border-r md:py-5">
+            <div className="mb-3 hidden px-3 text-[11px] font-semibold uppercase tracking-[.16em] text-slate-500/70 md:block">Sections</div>
+            <div className="flex gap-1.5 md:block md:space-y-1.5">
               {TABS.map(tab => {
                 const isActive = activeTab === tab.id;
                 return (
@@ -556,7 +556,7 @@ export default function AdminSettings() {
                         <path d={tab.icon} />
                       </svg>
                     </span>
-                    <span className="min-w-0 flex-1 font-medium text-[13px]">{tab.label}</span>
+                    <span className="min-w-0 flex-1 whitespace-nowrap font-medium text-[13px]">{tab.label}</span>
                   </button>
                 );
               })}
@@ -564,7 +564,7 @@ export default function AdminSettings() {
           </nav>
 
         {/* ── Tab Panels ── */}
-        <main className="flex-1 px-8 py-7 min-w-0">
+        <main className="flex-1 px-4 py-5 sm:px-8 sm:py-7 min-w-0">
 
           {/* ═══════════════════ AD TOGGLES ═══════════════════ */}
           {activeTab === 'toggles' && (

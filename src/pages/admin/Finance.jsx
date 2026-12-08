@@ -1,6 +1,7 @@
 import { useState, useEffect, useCallback } from 'react';
 import { useNavigate } from 'react-router-dom';
 import TransactionModal from './TransactionModal';
+import useElementWidth from '../../lib/useElementWidth';
 
 const API_URL = import.meta.env.VITE_API_URL;
 const SITE = 'cry808';
@@ -40,7 +41,7 @@ export function FinanceHeader({ active, sources = [] }) {
       <FinanceSidePanel active={active} summary={null} sources={sources} />
       <FinanceMobileNav active={active} />
       <header className="finance-subpage-topbar sticky top-0 z-20 border-b border-white/[0.07] bg-[#070b12]/82 px-4 py-3 backdrop-blur-xl sm:px-8">
-        <div className="flex h-8 items-center justify-between">
+        <div className="flex min-h-8 flex-wrap items-center justify-between gap-x-3 gap-y-2">
           <div className="flex items-center gap-4">
             <button
               onClick={() => navigate('/admin/dashboard')}
@@ -64,7 +65,7 @@ export function FinanceSidePanel({ active, summary, sources = [] }) {
   const activeSources = sources.filter(s => s.status === 'active').length;
 
   return (
-    <aside className="finance-side-panel fixed inset-y-0 left-0 z-30 hidden w-[264px] flex-col border-r border-white/[0.07] bg-[#0b1019]/95 px-4 py-5 shadow-[20px_0_80px_rgba(0,0,0,.34)] backdrop-blur-xl lg:flex">
+    <aside className="admin-side finance-side-panel fixed inset-y-0 left-0 z-30 flex w-[264px] flex-col border-r border-white/[0.07] bg-[#0b1019]/95 px-4 py-5 shadow-[20px_0_80px_rgba(0,0,0,.34)] backdrop-blur-xl">
       <button onClick={() => navigate('/admin/dashboard')} className="mb-7 text-left">
         <div className="text-[11px] font-semibold uppercase tracking-[.2em] text-slate-500">Back To</div>
         <div className="mt-1 text-lg font-semibold tracking-tight text-white">Dashboard</div>
@@ -128,11 +129,13 @@ function KpiCard({ label, value, accentClass = 'text-white', primary = false }) 
 // actually has data (new years appear on their own once they start).
 function MonthlyChart({ data, range, availableYears, onRangeChange }) {
   const [hovered, setHovered] = useState(null);
+  // Draw at the real on-screen width so text stays readable on phones.
+  const [boxRef, boxWidth] = useElementWidth(640);
   if (!data || data.length === 0) return null;
 
   const n     = data.length;
   const max   = Math.max(1, ...data.flatMap(m => [m.revenue, m.expenses]));
-  const chartWidth  = 640;
+  const chartWidth  = Math.max(280, boxWidth);
   const chartHeight = 220;
   const left = 48, right = 12, top = 16, bottom = 28;
   const plotWidth  = chartWidth - left - right;
@@ -154,7 +157,7 @@ function MonthlyChart({ data, range, availableYears, onRangeChange }) {
     y: top + plotHeight - ratio * plotHeight,
     value: Math.round(max * ratio),
   }));
-  const labelStep = Math.max(1, Math.ceil(n / 9));
+  const labelStep = Math.max(1, Math.ceil(n / Math.max(2, Math.floor(plotWidth / 52))));
 
   return (
     <div className="bg-gray-950 border border-gray-800">
@@ -177,7 +180,8 @@ function MonthlyChart({ data, range, availableYears, onRangeChange }) {
         </div>
       </div>
       <div className="relative px-3 py-4">
-        <svg viewBox={`0 0 ${chartWidth} ${chartHeight}`} className="w-full overflow-visible" style={{ height: '200px' }}>
+        <div ref={boxRef} className="w-full" />
+        <svg viewBox={`0 0 ${chartWidth} ${chartHeight}`} width="100%" height={chartHeight} className="block overflow-visible">
           <defs>
             <linearGradient id="financeLineGrad" x1="0" x2="1" y1="0" y2="0">
               <stop offset="0%"  stopColor="#38bdf8" />
@@ -209,7 +213,7 @@ function MonthlyChart({ data, range, availableYears, onRangeChange }) {
                 onMouseEnter={() => setHovered({ i, left: `${(x / chartWidth) * 100}%`, top: `${(y / chartHeight) * 100}%` })}
                 onMouseLeave={() => setHovered(null)}
               />
-              {(i % labelStep === 0 || i === n - 1) && (
+              {((n - 1 - i) % labelStep === 0) && (
                 <text x={x} y={chartHeight - 8} textAnchor="middle" fill="rgba(148,163,184,.65)" fontSize="12">{data[i].label}</text>
               )}
             </g>
@@ -433,7 +437,7 @@ export default function Finance() {
 
   if (loading) return (
     <div className="admin-command-center grid min-h-screen place-items-center bg-[#070b12] text-white">
-      <div className="relative w-[360px] border border-white/[0.08] bg-[#0d1421]/90 p-7 shadow-[0_28px_90px_rgba(0,0,0,.45)]">
+      <div className="relative w-[min(360px,calc(100vw-2rem))] border border-white/[0.08] bg-[#0d1421]/90 p-7 shadow-[0_28px_90px_rgba(0,0,0,.45)]">
         <div className="mx-auto mb-5 grid h-16 w-16 place-items-center border border-white/[0.08] bg-white/[0.04]">
           <div className="admin-loader-ring" />
         </div>
