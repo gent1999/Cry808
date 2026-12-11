@@ -119,7 +119,9 @@ const PACKAGES = {
 };
 const isCustom = s => s?.submission_type === 'custom';
 const packageName = s => PACKAGES[s?.package]?.name || s?.package || 'Custom package';
-const label = s => (isCustom(s) ? `⭐ ${packageName(s)}` : typeLabel[s.submission_type] || typeLabel.regular);
+// Bundles sold on PluggPress: the reference prefix says which one (Server808 utils/bundle.js).
+const isCompletePress = s => s.submission_type === 'bundle' && /^cp_/.test(s.bundle_ref || '');
+const label = s => (isCustom(s) ? `⭐ ${packageName(s)}` : isCompletePress(s) ? '📰 Complete Press' : typeLabel[s.submission_type] || typeLabel.regular);
 const packageDetails = s => {
   let d = s?.package_details;
   if (typeof d === 'string') { try { d = JSON.parse(d); } catch { d = null; } }
@@ -515,7 +517,19 @@ const SubmissionsList = () => {
 
               {/* Double Feature Bundle: this is the Cry808 half; the ArtistHeat
                   half is managed separately in the ArtistHeat admin. */}
-              {selectedSubmission.submission_type === 'bundle' && (
+              {isCompletePress(selectedSubmission) && (
+                <div className="border border-amber-500/40 bg-amber-950/20 p-4">
+                  <p className="text-[10px] font-mono text-amber-300 uppercase tracking-widest mb-2">📰 Complete Press Bundle</p>
+                  <p className="text-[11px] font-mono text-gray-300 leading-relaxed">
+                    One $15 payment (+ tax) covers this Cry808 article <span className="text-gray-500">($5 recorded here)</span>,
+                    ArtistHeat submission <span className="text-amber-300">#{selectedSubmission.bundle_partner_id ?? '?'}</span> <span className="text-gray-500">($5 there)</span> and
+                    a Genius lyrics page <span className="text-gray-500">($5, PluggPress admin → Genius)</span>.
+                    Publish this one here; the other two are completed in their own admins.
+                  </p>
+                  <p className="text-[10px] font-mono text-gray-600 mt-2 break-all">Bundle {selectedSubmission.bundle_ref}</p>
+                </div>
+              )}
+              {selectedSubmission.submission_type === 'bundle' && !isCompletePress(selectedSubmission) && (
                 <div className="border border-amber-500/40 bg-amber-950/20 p-4">
                   <p className="text-[10px] font-mono text-amber-300 uppercase tracking-widest mb-2">🎬 Double Feature Bundle</p>
                   <p className="text-[11px] font-mono text-gray-300 leading-relaxed">
