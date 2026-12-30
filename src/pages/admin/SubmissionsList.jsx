@@ -546,9 +546,19 @@ const SubmissionsList = () => {
                 <div className="border border-amber-500/40 bg-amber-950/20 p-4">
                   <p className="text-[10px] font-mono text-amber-300 uppercase tracking-widest mb-2">🎬 Double Feature Bundle</p>
                   <p className="text-[11px] font-mono text-gray-300 leading-relaxed">
-                    One $10 payment covers this Cry808 article <span className="text-gray-500">($5 recorded here)</span> and
-                    ArtistHeat submission <span className="text-amber-300">#{selectedSubmission.bundle_partner_id ?? '?'}</span> <span className="text-gray-500">($5 recorded there)</span>.
-                    Publish this one here; the ArtistHeat article is completed in the ArtistHeat admin.
+                    {/^d2_/.test(selectedSubmission.bundle_ref || '') ? (selectedSubmission.bundle_partner_id ? (<>
+                      One $9 payment covers this Cry808 article <span className="text-gray-500">($4.50 recorded here)</span> and
+                      ArtistHeat submission <span className="text-amber-300">#{selectedSubmission.bundle_partner_id}</span> <span className="text-gray-500">($4.50 recorded there)</span>.
+                      Publish this one here; the ArtistHeat article is completed in the ArtistHeat admin.
+                    </>) : (<>
+                      One $9 payment covers this Cry808 article <span className="text-gray-500">($4.50 recorded here)</span> and
+                      a <span className="text-amber-300">2K Overalls</span> article <span className="text-gray-500">($4.50 recorded there, same bundle reference)</span>.
+                      Publish this one here; the 2K Overalls article is completed in the 2K Overalls admin.
+                    </>)) : (<>
+                      One $10 payment covers this Cry808 article <span className="text-gray-500">($5 recorded here)</span> and
+                      ArtistHeat submission <span className="text-amber-300">#{selectedSubmission.bundle_partner_id ?? '?'}</span> <span className="text-gray-500">($5 recorded there)</span>.
+                      Publish this one here; the ArtistHeat article is completed in the ArtistHeat admin.
+                    </>)}
                   </p>
                   <p className="text-[10px] font-mono text-gray-600 mt-2 break-all">Bundle {selectedSubmission.bundle_ref}</p>
                 </div>
