@@ -411,11 +411,13 @@ const ArticleDetail = () => {
 
         {/* Article Image */}
         {article.image_url && (
-          <div className="mb-8 overflow-hidden bg-gray-900">
+          <div className="mb-8 flex justify-center overflow-hidden bg-gray-900">
+            {/* full artwork, never cropped: natural aspect ratio, capped height */}
             <img
               src={article.image_url}
               alt={article.title}
-              className="w-full h-96 object-cover"
+              className="block h-auto max-h-[80vh] w-auto max-w-full object-contain"
+              data-testid="article-hero"
               onError={(e) => { e.currentTarget.parentElement.style.display = 'none'; }}
             />
           </div>
